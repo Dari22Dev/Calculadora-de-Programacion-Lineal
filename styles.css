@@ -1,0 +1,253 @@
+/* styles.css - Estilos complementarios para OptimaSolve (Calculadora PL) */
+
+:root {
+  --accent-primary: #00288e;
+  --accent-success: #006c49;
+  --accent-warning: #f59e0b;
+  --accent-danger: #ba1a1a;
+  --accent-purple: #3433c3;
+  --bg-dark-grid: rgba(203, 213, 225, 0.15);
+}
+
+body {
+  zoom: 1.1;
+}
+
+/* Patrón de puntos de ingeniería para el Hero */
+.hero-pattern {
+  background-image: radial-gradient(rgba(117, 118, 132, 0.15) 0.8px, transparent 0.8px);
+  background-size: 24px 24px;
+}
+
+/* Cuadrícula técnica para el gráfico del SVG */
+.grid-pattern {
+  background-image: radial-gradient(rgba(117, 118, 132, 0.2) 1px, transparent 1px);
+  background-size: 20px 20px;
+  background-color: #ffffff;
+}
+
+/* Soporte matemático para la clase Fraction */
+.fraction {
+  display: inline-flex;
+  flex-direction: column;
+  vertical-align: middle;
+  align-items: center;
+  padding: 0 4px;
+  font-size: 0.85em;
+  font-weight: 600;
+}
+
+.fraction .num {
+  border-bottom: 1px solid currentColor;
+  padding: 0 2px;
+  line-height: 1.1;
+}
+
+.fraction .den {
+  padding: 0 2px;
+  line-height: 1.1;
+}
+
+/* Ocultar barras de scroll */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Estilos de transiciones del Drawer */
+#drawer.opacity-100 {
+  opacity: 1;
+}
+
+#drawer.opacity-100 > div {
+  transform: translateX(0);
+}
+
+/* Estilos específicos del gráfico SVG */
+.axis-line {
+  stroke: #444653;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.grid-line {
+  stroke: rgba(117, 118, 132, 0.15);
+  stroke-width: 1;
+}
+
+.axis-label {
+  fill: #757684;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.constraint-line-path {
+  stroke-width: 3;
+  fill: none;
+  transition: all 0.25s ease;
+  cursor: pointer;
+}
+
+.constraint-line-path:hover {
+  stroke-width: 5;
+  filter: drop-shadow(0 0 4px rgba(0, 0, 0, 0.2));
+}
+
+.feasible-poly {
+  fill: url(#optimasolve-feasible-gradient);
+  stroke: var(--accent-success);
+  stroke-width: 2;
+  stroke-dasharray: 4 2;
+}
+
+.vertex-point {
+  fill: #ffffff;
+  stroke: #757684;
+  stroke-width: 2.5;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.vertex-point:hover {
+  fill: var(--accent-primary);
+  stroke: #ffffff;
+  r: 8;
+  filter: drop-shadow(0 4px 6px rgba(0, 40, 142, 0.3));
+}
+
+.vertex-point.optimal {
+  fill: var(--accent-success);
+  stroke: #ffffff;
+  stroke-width: 3;
+  r: 8;
+  filter: drop-shadow(0 0 10px rgba(0, 108, 73, 0.6));
+}
+
+/* Tablas Simplex adaptadas a la paleta de Stitch */
+.table-wrapper {
+  overflow-x: auto;
+  border: 1px solid #c4c5d5;
+  border-radius: 12px;
+  background-color: #ffffff;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+
+.simplex-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: center;
+  font-size: 0.85rem;
+}
+
+.simplex-table th, .simplex-table td {
+  padding: 0.75rem 0.5rem;
+  border-bottom: 1px solid #eceef0;
+  border-right: 1px solid #eceef0;
+}
+
+.simplex-table th {
+  background-color: #eceef0;
+  font-weight: 700;
+  color: #444653;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+}
+
+.simplex-table th:last-child, .simplex-table td:last-child {
+  border-right: none;
+}
+
+/* Resaltados Simplex */
+.pivot-col {
+  background-color: rgba(0, 40, 142, 0.05) !important;
+}
+
+.pivot-row {
+  background-color: rgba(52, 51, 195, 0.05) !important;
+}
+
+.pivot-cell {
+  background-color: rgba(245, 158, 11, 0.15) !important;
+  color: #d97706 !important;
+  font-weight: 800 !important;
+  outline: 2px solid #f59e0b;
+  outline-offset: -2px;
+  animation: pulsePivot 2s infinite;
+}
+
+/* Explicaciones Simplex */
+.step-card {
+  border-left: 4px solid var(--accent-primary);
+  background-color: #eceef0;
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+}
+
+.step-card.success-step {
+  border-left-color: var(--accent-success);
+  background-color: rgba(0, 108, 73, 0.05);
+}
+
+.row-ops-list {
+  margin-top: 0.5rem;
+  padding-left: 1.25rem;
+  font-family: monospace;
+  font-size: 0.8rem;
+  color: #1b4332;
+  list-style-type: square;
+}
+
+/* Animaciones */
+@keyframes pulsePivot {
+  0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.4); }
+  70% { box-shadow: 0 0 0 6px rgba(245, 158, 11, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+}
+
+/* Vértices del gráfico */
+.vertices-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.vertices-table th, .vertices-table td {
+  padding: 0.5rem;
+  border-bottom: 1px solid #eceef0;
+}
+
+.vertices-table tr.optimal-row {
+  background-color: rgba(0, 108, 73, 0.08);
+  color: var(--accent-success);
+}
+
+/* Subrayado doble para resultados óptimos finales */
+.underline-double {
+  text-decoration: underline double var(--accent-primary) 2px;
+}
+
+.final-optimal-value {
+  text-decoration: underline double var(--accent-success) 2px;
+  font-weight: 700;
+  color: var(--accent-success);
+  background-color: rgba(0, 108, 73, 0.04) !important;
+}
+
+/* Color dinámico para el botón de resolver */
+#optimasolve-solve-btn {
+  background-color: var(--method-primary, #00288e) !important;
+}
+#optimasolve-solve-btn:hover {
+  background-color: var(--method-primary-hover, #001f70) !important;
+}
+
+/* Color dinámico para el botón de añadir restricción */
+#btn-add-constraint {
+  color: var(--method-primary, #00288e) !important;
+}
+#btn-add-constraint:hover {
+  background-color: var(--method-light, rgba(0, 40, 142, 0.08)) !important;
+}
+

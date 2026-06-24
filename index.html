@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html class="light" lang="es">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>Calculadora - Programación Lineal</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%231E824C'><path d='M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14z'/><rect x='7' y='7' width='10' height='2'/><rect x='7' y='11' width='2' height='2'/><rect x='11' y='11' width='2' height='2'/><rect x='15' y='11' width='2' height='2'/><rect x='7' y='15' width='2' height='2'/><rect x='11' y='15' width='2' height='2'/><rect x='15' y='15' width='2' height='2'/></svg>"/>
+  
+  <!-- Carga de Tailwind CSS con plugins de formularios -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  
+  <!-- Carga de Fuentes de Google e Iconos -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  
+  <!-- Configuración de Tailwind para coincidir con la Guía de Diseño de Stitch -->
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "surface-variant": "#e0e3e5",
+            "secondary-container": "#6cf8bb",
+            "secondary-fixed": "#6ffbbe",
+            "inverse-surface": "#2d3133",
+            "on-primary-container": "#a8b8ff",
+            "tertiary-fixed-dim": "#c0c1ff",
+            "tertiary": "#170cae",
+            "on-tertiary": "#ffffff",
+            "tertiary-fixed": "#e1e0ff",
+            "surface-container-low": "#f2f4f6",
+            "surface-container": "#eceef0",
+            "surface-container-lowest": "#ffffff",
+            "on-secondary-fixed": "#002113",
+            "inverse-primary": "#b8c4ff",
+            "primary": "#00288e",
+            "surface-bright": "#f7f9fb",
+            "on-primary-fixed-variant": "#173bab",
+            "on-error": "#ffffff",
+            "surface-container-highest": "#e0e3e5",
+            "primary-fixed": "#dde1ff",
+            "surface-container-high": "#e6e8ea",
+            "secondary": "#006c49",
+            "primary-fixed-dim": "#b8c4ff",
+            "on-primary-fixed": "#001453",
+            "on-tertiary-fixed-variant": "#2f2ebe",
+            "on-tertiary-fixed": "#07006c",
+            "outline": "#757684",
+            "on-tertiary-container": "#b3b5ff",
+            "tertiary-container": "#3433c3",
+            "surface-tint": "#3755c3",
+            "on-secondary-container": "#00714d",
+            "surface-dim": "#d8dadc",
+            "error-container": "#ffdad6",
+            "surface": "#f7f9fb",
+            "on-surface-variant": "#444653",
+            "on-surface": "#191c1e",
+            "primary-container": "#1e40af",
+            "on-error-container": "#93000a",
+            "on-secondary": "#ffffff",
+            "background": "#f7f9fb",
+            "on-primary": "#ffffff",
+            "outline-variant": "#c4c5d5",
+            "on-background": "#191c1e",
+            "error": "#ba1a1a",
+            "on-secondary-fixed-variant": "#005236",
+            "secondary-fixed-dim": "#4edea3",
+            "inverse-on-surface": "#eff1f3"
+          },
+          borderRadius: {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          spacing: {
+            "xl": "32px",
+            "xs": "4px",
+            "lg": "24px",
+            "md": "16px",
+            "gutter": "12px",
+            "base": "4px",
+            "sm": "8px",
+            "container-margin": "16px"
+          }
+        }
+      }
+    }
+  </script>
+  
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="text-on-surface min-h-screen flex flex-col">
+
+  <!-- Top App Bar -->
+  <header class="fixed top-0 w-full z-50 bg-surface border-b border-outline-variant flex justify-between items-center px-md h-12">
+    <div class="flex items-center gap-sm">
+      <!-- Botón de Menú o Volver (Cambia dinámicamente) -->
+      <button id="header-menu-btn" class="material-symbols-outlined text-primary p-2 hover:bg-surface-container transition-colors rounded-full active:scale-95 duration-100">
+        menu
+      </button>
+      <span class="font-bold text-lg tracking-tight hidden" id="header-title"></span>
+    </div>
+    <div class="flex items-center gap-sm">
+      <button id="help-btn" class="material-symbols-outlined text-primary p-2 hover:bg-surface-container transition-colors rounded-full active:scale-95 duration-100" onclick="toggleHelpModal(true)">
+        help
+      </button>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL DE LA SPA -->
+  <main class="flex-grow pt-12 pb-16">
+
+    <!-- PANTALLA 1: INICIO / DASHBOARD -->
+    <section id="view-dashboard" class="view-section animate-in fade-in duration-300">
+      <!-- Hero Section -->
+      <section class="relative overflow-hidden pt-4 pb-4 px-md border-b border-outline-variant hero-pattern">
+        <div class="max-w-4xl mx-auto text-center space-y-xs">
+          <div class="inline-flex items-center gap-xs px-md py-1 rounded-full text-[11px] font-bold mb-xs border" style="background-color: #d1fae5; color: #1E824C; border-color: #6ee7b7;">
+            <span class="material-symbols-outlined text-[13px]">school</span>
+            Universidad de Oriente - Núcleo Nueva Esparta
+          </div>
+          <h2 class="text-2xl md:text-3xl font-bold tracking-tight leading-tight" style="color: #0F172A;">
+            Calculadora de Programación Lineal
+          </h2>
+          <p class="text-xs text-on-surface-variant max-w-2xl mx-auto">
+            Resolución y optimización paso a paso por <span style="color: #1E824C; font-weight: 600;">Método Gráfico</span>, <span style="color: #D97706; font-weight: 600;">Método Simplex</span> y <span style="color: #2563EB; font-weight: 600;">Método de Dos Fases</span> con visualización interactiva y análisis completo de recursos.
+          </p>
+        </div>
+      </section>
+
+      <!-- Solver Methods Grid -->
+      <section class="px-md py-sm max-w-6xl mx-auto">
+        <div class="flex items-center justify-between mb-sm">
+          <h3 class="font-bold text-sm text-on-surface">Seleccionar Método de Resolución</h3>
+          <span class="text-on-surface-variant text-[10px] font-bold uppercase tracking-widest">3 Algoritmos</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-md">
+          <!-- Card 1: Método Gráfico (Verde) -->
+          <div onclick="navigateToSolver('graphical')" class="group relative bg-white border-2 p-md rounded-xl hover:shadow-xl transition-all cursor-pointer flex flex-col justify-between h-48 overflow-hidden" style="border-color: #1E824C;">
+            <div class="z-10">
+              <div class="w-9 h-9 rounded-lg flex items-center justify-center mb-xs" style="background-color: #d1fae5;">
+                <span class="material-symbols-outlined text-lg" style="color: #1E824C;">show_chart</span>
+              </div>
+              <h4 class="font-bold text-sm mb-xs" style="color: #1E824C;">Método Gráfico</h4>
+              <p class="text-[11px] text-on-surface-variant leading-snug">Ideal para modelos con dos variables de decisión. Visualización de la región factible.</p>
+            </div>
+            <div class="mt-auto flex items-center font-bold text-xs tracking-wider" style="color: #1E824C;">
+              <span class="mr-base">INICIAR</span>
+              <span class="material-symbols-outlined text-sm">arrow_forward</span>
+            </div>
+            <div class="absolute -right-4 -bottom-4 opacity-10 group-hover:opacity-20 transition-opacity" style="color: #1E824C;">
+              <span class="material-symbols-outlined text-7xl">show_chart</span>
+            </div>
+          </div>
+
+          <!-- Card 2: Método Simplex (Naranja) -->
+          <div onclick="navigateToSolver('simplex')" class="group relative bg-white border-2 p-md rounded-xl hover:shadow-xl transition-all cursor-pointer flex flex-col justify-between h-48 overflow-hidden" style="border-color: #D97706;">
+            <div class="z-10">
+              <div class="w-9 h-9 rounded-lg flex items-center justify-center mb-xs" style="background-color: #fef3c7;">
+                <span class="material-symbols-outlined text-lg" style="color: #D97706;">grid_on</span>
+              </div>
+              <h4 class="font-bold text-sm mb-xs" style="color: #D97706;">Método Simplex</h4>
+              <p class="text-[11px] text-on-surface-variant leading-snug">Resolución iterativa para múltiples variables. Generación de tableros completos.</p>
+            </div>
+            <div class="mt-auto flex items-center font-bold text-xs tracking-wider" style="color: #D97706;">
+              <span class="mr-base">INICIAR</span>
+              <span class="material-symbols-outlined text-sm">arrow_forward</span>
+            </div>
+            <div class="absolute -right-4 -bottom-4 opacity-10 group-hover:opacity-20 transition-opacity" style="color: #D97706;">
+              <span class="material-symbols-outlined text-7xl">grid_on</span>
+            </div>
+          </div>
+
+
+
+          <!-- Card 3: Método de Dos Fases (Azul) -->
+          <div onclick="navigateToSolver('two_phase')" class="group relative bg-white border-2 p-md rounded-xl hover:shadow-xl transition-all cursor-pointer flex flex-col justify-between h-48 overflow-hidden" style="border-color: #2563EB;">
+            <div class="z-10">
+              <div class="w-9 h-9 rounded-lg flex items-center justify-center mb-xs" style="background-color: #dbeafe;">
+                <span class="material-symbols-outlined text-lg" style="color: #2563EB;">layers</span>
+              </div>
+              <h4 class="font-bold text-sm mb-xs" style="color: #2563EB;">Método de Dos Fases</h4>
+              <p class="text-[11px] text-on-surface-variant leading-snug">Algoritmo avanzado para manejar variables artificiales y grandes excedentes.</p>
+            </div>
+            <div class="mt-auto flex items-center font-bold text-xs tracking-wider" style="color: #2563EB;">
+              <span class="mr-base">INICIAR</span>
+              <span class="material-symbols-outlined text-sm">arrow_forward</span>
+            </div>
+            <div class="absolute -right-4 -bottom-4 opacity-10 group-hover:opacity-20 transition-opacity" style="color: #2563EB;">
+              <span class="material-symbols-outlined text-7xl">layers</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Credits Section -->
+      <section class="px-md mb-sm max-w-6xl mx-auto">
+        <div class="rounded-2xl py-sm px-md border flex flex-col sm:flex-row items-center justify-between gap-md text-center sm:text-left shadow-sm" style="background-color: #E5E7EB; border-color: #D1D5DB;">
+          <div class="space-y-xs">
+            <h3 class="font-bold text-[10px] uppercase tracking-wider" style="color: #6B7280;">Autoría del Proyecto</h3>
+            <p class="text-sm font-bold" style="color: #0F172A;">Realizado por Dariangel Tovar y Jesús Muñoz</p>
+            <p class="text-[11px] text-on-surface-variant">Cédula: <strong>30277316</strong> (D. Tovar) &bull; Cédula: <strong>29958549</strong> (J. Muñoz) &bull; UDO</p>
+          </div>
+          <div class="w-10 h-10 rounded-full flex items-center justify-center shadow-inner" style="background-color: #D1D5DB; color: #6B7280;">
+            <span class="material-symbols-outlined text-xl" style="font-variation-settings: 'FILL' 1;">group</span>
+          </div>
+        </div>
+      </section>
+    </section>
+
+
+    <!-- PANTALLA 2: ENTRADA DE DATOS / FORMULACIÓN -->
+    <section id="view-solver" class="view-section hidden px-container-margin max-w-2xl mx-auto space-y-sm animate-in fade-in duration-300">
+      
+      <!-- Encabezado de Método y Configuración Rápida -->
+      <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-sm border-b border-outline-variant pb-sm mb-sm">
+        <div>
+          <div class="flex items-center gap-sm">
+            <span class="material-symbols-outlined text-primary text-xl font-bold" id="solver-method-icon">show_chart</span>
+            <h2 class="font-bold text-xl text-on-surface" id="solver-method-title">Método Gráfico</h2>
+          </div>
+          <p class="text-xs text-on-surface-variant">Configure los coeficientes del modelo de optimización lineal.</p>
+        </div>
+      </div>
+
+      <form id="optimasolve-model-form" class="space-y-sm">
+        <!-- Tarjeta de la Función Objetivo -->
+        <section class="bg-surface-container-lowest rounded-xl border border-outline-variant py-sm px-md shadow-sm">
+          <div class="flex justify-between items-center mb-sm">
+            <h3 class="font-bold text-xs text-outline uppercase tracking-wider">Función Objetivo</h3>
+            <!-- Segmented control MAX / MIN -->
+            <div class="flex bg-surface-container rounded-lg p-1">
+              <input type="hidden" id="objective-meta" value="max">
+              <button type="button" id="btn-meta-max" class="px-md py-1 rounded-md font-bold text-xs shadow-sm" style="background-color: #1E824C; color: #ffffff;" onclick="setObjectiveMeta('max')">MAX</button>
+              <button type="button" id="btn-meta-min" class="px-md py-1 rounded-md text-on-surface-variant text-xs" onclick="setObjectiveMeta('min')">MIN</button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-sm items-center" id="objective-variables-list">
+            <!-- Rellenado dinámicamente con variables (x1, x2, ...) -->
+          </div>
+
+          <!-- Información del límite del método gráfico -->
+          <div id="graphical-variables-notice" class="hidden mt-md pt-sm border-t border-surface-container flex items-center gap-xs text-[10px] text-on-surface-variant italic">
+            <span class="material-symbols-outlined text-sm text-primary">info</span>
+            El método gráfico está limitado a 2 variables por representación 2D.
+          </div>
+        </section>
+
+        <!-- Sección de Restricciones -->
+        <section class="space-y-sm">
+          <div class="flex justify-between items-center px-xs">
+            <h3 class="font-bold text-xs text-outline uppercase tracking-wider">Restricciones</h3>
+            <button type="button" id="btn-add-constraint" class="flex items-center gap-xs font-bold text-xs p-sm rounded-full transition-colors active:scale-95" onclick="addNewConstraintCard()">
+              <span class="material-symbols-outlined text-[18px]">add_circle</span>
+              AÑADIR RESTRICCIÓN
+            </button>
+          </div>
+
+          <div class="space-y-sm" id="optimasolve-constraints-container">
+            <!-- Rellenado dinámicamente con tarjetas de restricciones -->
+          </div>
+        </section>
+
+        <!-- Nota de No Negatividad -->
+        <div class="p-sm bg-surface-container-low rounded-lg border border-dashed border-outline-variant flex items-center gap-sm">
+          <span class="material-symbols-outlined text-outline text-[20px]">info</span>
+          <p class="text-[10px] text-on-surface-variant italic" id="non-negativity-notice">Se asume x₁, x₂ ≥ 0 por defecto.</p>
+        </div>
+
+        <!-- Botones de Acción -->
+        <div class="pt-sm flex gap-md">
+          <button type="button" class="flex-1 btn btn-secondary text-xs h-10" id="btn-fill-example-optimasolve">
+            <span class="material-symbols-outlined">description</span>
+            CARGAR EJEMPLO
+          </button>
+          <button type="button" class="flex-1 btn btn-secondary text-xs h-10" id="btn-clear-fields-optimasolve">
+            <span class="material-symbols-outlined">clear_all</span>
+            LIMPIAR CAMPOS
+          </button>
+        </div>
+      </form>
+    </section>
+
+
+    <!-- PANTALLA 3: RESULTADOS -->
+    <section id="view-results" class="view-section hidden max-w-4xl mx-auto px-container-margin py-lg space-y-lg animate-in fade-in duration-300">
+      
+      <!-- Tarjeta Hero de Solución Óptima -->
+      <section>
+        <div class="bg-surface-container-lowest border border-outline-variant p-lg rounded-xl shadow-sm relative overflow-hidden">
+          <div id="results-hero-bar" class="absolute top-0 left-0 h-1 w-full" style="background-color: #1E824C;"></div>
+          <div class="flex justify-between items-start mb-md">
+            <div>
+              <h2 class="text-xl font-bold text-on-surface">Resultados del Cálculo</h2>
+            </div>
+            <div id="results-feasibility-badge" class="bg-secondary-container text-on-secondary-container px-md py-xs rounded-full flex items-center gap-xs text-[10px] font-semibold">
+              <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+              <span>Factible</span>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-md mt-md" id="results-hero-grid">
+            <!-- Rellenado dinámicamente (Z, x1, x2, ...) -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Barra de Pestañas de Resultados -->
+      <div class="border-b border-outline-variant flex overflow-x-auto no-scrollbar">
+        <button class="results-tab-btn active px-md py-2 text-xs font-semibold border-b-2 border-primary text-primary transition-all whitespace-nowrap" data-tab-target="results-tab-summary">
+          Resumen y Modelo
+        </button>
+        <button id="btn-results-tab-graphical" class="results-tab-btn px-md py-2 text-xs font-semibold border-b-2 border-transparent text-on-surface-variant hover:text-primary transition-all whitespace-nowrap" data-tab-target="results-tab-graphical">
+          Región Factible
+        </button>
+        <button class="results-tab-btn px-md py-2 text-xs font-semibold border-b-2 border-transparent text-on-surface-variant hover:text-primary transition-all whitespace-nowrap" data-tab-target="results-tab-constraints">
+          Análisis de Restricciones
+        </button>
+        <button id="btn-results-tab-simplex" class="results-tab-btn px-md py-2 text-xs font-semibold border-b-2 border-transparent text-on-surface-variant hover:text-primary transition-all whitespace-nowrap" data-tab-target="results-tab-simplex">
+          Proceso del ejercicio
+        </button>
+      </div>
+
+      <!-- Contenidos de las Pestañas -->
+      
+      <!-- Pestaña 1: Resumen y Modelo Formal -->
+      <div id="results-tab-summary" class="results-tab-content block space-y-md animate-in fade-in duration-200">
+        <div class="bg-surface-container-lowest border border-outline-variant p-md rounded-xl shadow-sm">
+          <h3 class="font-bold text-xs text-outline uppercase tracking-wider mb-sm">Formulación Matemática</h3>
+          <div id="results-formulation-display" class="font-mono-num text-sm text-on-surface space-y-2 leading-relaxed">
+            <!-- Rellenado con la formulación -->
+          </div>
+        </div>
+        <!-- Justificación y Análisis Dinámico -->
+        <div id="results-justification-card" class="bg-surface-container-lowest border border-outline-variant p-md rounded-xl shadow-sm space-y-sm">
+          <!-- Rellenado dinámicamente con el análisis/justificación -->
+        </div>
+      </div>
+
+      <!-- Pestaña 2: Región Factible (SVG) -->
+      <div id="results-tab-graphical" class="results-tab-content hidden space-y-md animate-in fade-in duration-200">
+        <div class="grid grid-cols-1 md:grid-cols-5 gap-md">
+          <div class="md:col-span-3 bg-surface-container-lowest border border-outline-variant rounded-xl p-md flex items-center justify-center shadow-sm">
+            <div class="w-full aspect-square max-w-[400px]">
+              <svg id="optimasolve-graph-svg" viewBox="0 0 500 500" class="w-full h-full overflow-visible">
+                <defs>
+                  <linearGradient id="optimasolve-feasible-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="var(--accent-success)" stop-opacity="0.3" />
+                    <stop offset="100%" stop-color="var(--accent-primary)" stop-opacity="0.05" />
+                  </linearGradient>
+                </defs>
+                <!-- JS inyectará ejes, cuadrícula, polígono y rectas -->
+              </svg>
+            </div>
+          </div>
+          
+          <div class="md:col-span-2 space-y-sm">
+            <h4 class="font-bold text-sm text-on-surface">Puntos Extremos (Vértices)</h4>
+            <div class="table-wrapper m-0 max-h-[300px] overflow-y-auto">
+              <table class="vertices-table">
+                <thead>
+                  <tr class="bg-surface-container-low">
+                    <th class="text-left text-[10px] font-bold p-sm">Coordenadas (x₁, x₂)</th>
+                    <th class="text-right text-[10px] font-bold p-sm">Valor Z</th>
+                  </tr>
+                </thead>
+                <tbody id="optimasolve-vertices-table-body" class="text-xs">
+                  <!-- Rellenado dinámico -->
+                </tbody>
+              </table>
+            </div>
+            <div id="optimasolve-graphical-opt-card" class="bg-secondary-container/10 border border-secondary/20 p-sm rounded-lg text-xs">
+              <!-- JS rellenará el óptimo -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pestaña 3: Análisis de Restricciones -->
+      <div id="results-tab-constraints" class="results-tab-content hidden space-y-md animate-in fade-in duration-200">
+        <div class="flex flex-col gap-sm" id="optimasolve-constraints-analysis-container">
+          <!-- Rellenado dinámicamente con tarjetas de holgura/activa -->
+        </div>
+      </div>
+
+      <!-- Pestaña 4: Proceso del ejercicio -->
+      <div id="results-tab-simplex" class="results-tab-content hidden space-y-md animate-in fade-in duration-200">
+        <div class="space-y-lg animate-in fade-in duration-200" id="optimasolve-simplex-steps">
+          <!-- Rellenado dinámicamente con las tablas simplex -->
+        </div>
+      </div>
+
+
+    </section>
+
+
+    <!-- PANTALLA 4: HISTORIAL DE EJECUCIONES -->
+    <section id="view-history" class="view-section hidden px-container-margin max-w-2xl mx-auto space-y-md animate-in fade-in duration-300">
+      <div class="border-b border-outline-variant pb-sm mb-md flex justify-between items-center">
+        <div>
+          <h2 class="font-bold text-xl text-on-surface">Historial de Cálculos</h2>
+          <p class="text-xs text-on-surface-variant">Modelos resueltos anteriormente en este dispositivo.</p>
+        </div>
+        <button class="text-xs text-error font-bold flex items-center gap-xs hover:underline active:scale-95" onclick="clearAllHistory()">
+          <span class="material-symbols-outlined text-[16px]">delete_sweep</span>
+          LIMPIAR TODO
+        </button>
+      </div>
+
+      <div class="space-y-sm" id="history-list-container">
+        <!-- Rellenado dinámico con localStorage -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Botón Flotante para Resolver (Solo visible en pantalla del Solver) -->
+  <div id="solve-fab-container" class="fixed bottom-20 right-6 z-40 hidden">
+    <button id="optimasolve-solve-btn" class="bg-primary text-on-primary hover:bg-primary-container hover:text-on-primary-container flex items-center gap-sm px-lg py-md rounded-full shadow-2xl active:scale-95 transition-all">
+      <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+      <span class="text-xs font-bold tracking-widest uppercase">RESOLVER</span>
+    </button>
+  </div>
+
+
+  <!-- Bottom Navigation Bar -->
+  <nav class="fixed bottom-0 w-full z-50 bg-surface border-t border-outline-variant flex justify-around items-center h-16 w-full px-container-margin pb-safe shadow-lg">
+    <button id="nav-btn-dashboard" class="flex flex-col items-center justify-center text-primary font-semibold rounded-full px-4 py-1 active:scale-90 transition-transform" onclick="switchMainView('dashboard')">
+      <span class="material-symbols-outlined" id="nav-icon-dashboard">dashboard</span>
+      <span class="text-[10px] tracking-tight">Panel</span>
+    </button>
+
+    <button id="nav-btn-history" class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary px-4 py-1 active:scale-90 transition-transform" onclick="switchMainView('history')">
+      <span class="material-symbols-outlined">history</span>
+      <span class="text-[10px] tracking-tight">Historial</span>
+    </button>
+  </nav>
+
+  <!-- Navigation Drawer (Menú Lateral) -->
+  <div class="fixed inset-0 bg-black/40 z-[100] hidden transition-opacity duration-300 opacity-0" id="drawer" onclick="closeDrawer(event)">
+    <div class="h-full w-72 bg-surface border-r border-outline-variant shadow-2xl py-lg flex flex-col transform -translate-x-full transition-transform duration-300">
+      <div class="px-md mb-xl flex items-center justify-end border-b border-outline-variant pb-md">
+        <button class="material-symbols-outlined text-outline p-1 rounded-full hover:bg-surface-container" onclick="closeDrawer(null)">close</button>
+      </div>
+      <nav class="flex-1 space-y-xs px-xs">
+        <button class="w-full flex items-center gap-md text-on-surface-variant hover:bg-surface-container rounded-lg px-md py-sm text-left transition-colors font-medium text-sm" onclick="drawerNavigate('dashboard')">
+          <span class="material-symbols-outlined">dashboard</span>
+          Panel / Inicio
+        </button>
+        <div class="border-t border-outline-variant my-xs"></div>
+        <div class="px-md text-[10px] font-bold text-outline uppercase tracking-wider mb-xs pt-xs">Métodos</div>
+
+        <button class="w-full flex items-center gap-md hover:bg-green-50 rounded-lg px-md py-sm text-left transition-colors font-semibold text-sm" style="color: #1E824C;" onclick="drawerNavigate('graphical')">
+          <span class="material-symbols-outlined" style="color: #1E824C;">show_chart</span>
+          Método Gráfico
+        </button>
+
+        <button class="w-full flex items-center gap-md hover:bg-amber-50 rounded-lg px-md py-sm text-left transition-colors font-semibold text-sm" style="color: #D97706;" onclick="drawerNavigate('simplex')">
+          <span class="material-symbols-outlined" style="color: #D97706;">grid_on</span>
+          Método Simplex
+        </button>
+
+        <button class="w-full flex items-center gap-md hover:bg-blue-50 rounded-lg px-md py-sm text-left transition-colors font-semibold text-sm" style="color: #2563EB;" onclick="drawerNavigate('two_phase')">
+          <span class="material-symbols-outlined" style="color: #2563EB;">layers</span>
+          Dos Fases
+        </button>
+
+        <div class="border-t border-outline-variant my-xs"></div>
+        <button class="w-full flex items-center gap-md text-on-surface-variant hover:bg-surface-container rounded-lg px-md py-sm text-left transition-colors font-medium text-sm" onclick="drawerNavigate('history')">
+          <span class="material-symbols-outlined">history</span>
+          Historial de Cálculos
+        </button>
+      </nav>
+      <div class="px-md text-[10px] text-outline border-t border-outline-variant pt-md mt-auto">
+        OptimaSolve v1.0.0 &bull; Programación Lineal
+      </div>
+    </div>
+  </div>
+
+  <!-- Help Modal -->
+  <div id="help-modal" class="fixed inset-0 bg-black/40 z-[150] hidden flex items-center justify-center p-md transition-opacity duration-300 opacity-0" onclick="closeHelpModal(event)">
+    <div class="bg-surface rounded-2xl max-w-md w-full max-h-[80vh] flex flex-col shadow-2xl transform scale-95 transition-transform duration-300 border border-outline-variant" onclick="event.stopPropagation()">
+      <div class="flex justify-between items-center px-md py-sm border-b border-outline-variant">
+        <div class="flex items-center gap-xs text-primary">
+          <span class="material-symbols-outlined font-bold text-xl">help</span>
+          <h2 class="font-bold text-base text-on-surface">Guía de Ayuda</h2>
+        </div>
+        <button class="material-symbols-outlined text-outline p-1 rounded-full hover:bg-surface-container active:scale-95 transition-colors" onclick="toggleHelpModal(false)">close</button>
+      </div>
+      <div class="flex-grow overflow-y-auto p-md space-y-md text-[11px] text-on-surface-variant leading-relaxed">
+        
+        <section class="space-y-1">
+          <h3 class="font-bold text-xs text-primary">¿Cómo usar la calculadora?</h3>
+          <ol class="list-decimal pl-sm space-y-0.5">
+            <li>Selecciona el método de resolución deseado desde el <strong>Panel de Inicio</strong>.</li>
+            <li>Ingresa los coeficientes de la <strong>Función Objetivo</strong>.</li>
+            <li>Configura la meta seleccionando <strong>MAX</strong> o <strong>MIN</strong>.</li>
+            <li>Agrega restricciones, ingresa sus coeficientes, selecciona el signo (≤, ≥, =) e introduce el <strong>término independiente</strong>.</li>
+            <li>Presiona el botón flotante <strong>RESOLVER</strong> para calcular paso a paso.</li>
+          </ol>
+          <p class="text-[10px] text-on-surface-variant italic mt-xs"><strong>Nota:</strong> El botón <strong>CARGAR EJEMPLO</strong> es opcional y rellena los campos automáticamente con un caso de prueba si deseas explorar el método antes de ingresar tus propios datos.</p>
+        </section>
+
+        <section class="space-y-1 border-t border-outline-variant/30 pt-sm">
+          <h3 class="font-bold text-xs text-primary">Métodos y Algoritmos</h3>
+          <ul class="list-disc pl-sm space-y-1">
+            <li><strong style="color: #1E824C;">Método Gráfico</strong>: Diseñado para 2 variables de decisión. Grafica la región factible y localiza los vértices óptimos.</li>
+            <li><strong style="color: #D97706;">Método Simplex</strong>: Resuelve modelos multivariables con restricciones de menor o igual (≤). Muestra el desarrollo mediante tablas iterativas.</li>
+
+            <li><strong style="color: #2563EB;">Método de Dos Fases</strong>: Algoritmo avanzado para restricciones mixtas (≤, ≥, =). La Fase 1 elimina las variables artificiales y la Fase 2 optimiza la función original.</li>
+          </ul>
+        </section>
+
+        <section class="space-y-1 border-t border-outline-variant/30 pt-sm">
+          <h3 class="font-bold text-xs text-primary">Clasificación de Soluciones</h3>
+          <ul class="list-disc pl-sm space-y-1">
+            <li><strong>Solución Óptima Única</strong>: Existe un único punto extremo de la región factible que optimiza la función objetivo.</li>
+            <li><strong>Soluciones Múltiples</strong>: Infinitos puntos óptimos que devuelven el mismo valor de Z. Ocurre cuando la función objetivo es paralela a una restricción activa.</li>
+            <li><strong>Solución No Acotada</strong>: La función objetivo crece o decrece indefinidamente sin restricciones que limiten su dominio.</li>
+            <li><strong>Solución Infactible</strong>: No hay ningún punto que satisfaga simultáneamente todas las restricciones.</li>
+            <li><strong>Solución Degenerada</strong>: Ocurre cuando al menos una variable básica tiene valor cero.</li>
+          </ul>
+        </section>
+
+        <section class="space-y-0.5 border-t border-outline-variant/30 pt-sm text-center text-[10px] text-outline">
+          <p><strong>OptimaSolve v1.0.0</strong></p>
+          <p>Universidad de Oriente &bull; Núcleo Nueva Esparta</p>
+          <p>Realizado por Dariangel Tovar y Jesús Muñoz</p>
+        </section>
+      </div>
+      <div class="px-md py-sm border-t border-outline-variant flex justify-end">
+        <button type="button" class="bg-primary text-on-primary font-bold text-xs px-lg py-sm rounded-full hover:bg-primary-container hover:text-on-primary-container transition-all active:scale-95" onclick="toggleHelpModal(false)">CERRAR</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Carga de Scripts en Orden Secuencial (Evita CORS en file://) -->
+  <script src="js/fraction.js"></script>
+  <script src="js/solver.js"></script>
+  <script src="js/graphical.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

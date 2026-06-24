@@ -1,0 +1,19 @@
+{
+  "name": "calculadora-programacion-lineal",
+  "version": "1.0.0",
+  "description": "Calculadora interactiva de Programación Lineal utilizando el método gráfico, simplex, dual y dos fases.",
+  "type": "module",
+  "scripts": {
+    "test": "node ../../brain/e89c17b5-b637-4ecc-930a-8d95553dbd10/scratch/test_solver.js"
+  },
+  "keywords": [
+    "simplex",
+    "linear-programming",
+    "dual-simplex",
+    "two-phase-simplex",
+    "graphical-method",
+    "fractions"
+  ],
+  "author": "",
+  "license": "MIT"
+}
